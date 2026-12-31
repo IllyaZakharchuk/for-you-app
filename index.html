@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>For You</title>
+  <!-- Рукописний шрифт із підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -12,7 +16,7 @@
     }
 
     body {
-      background-color: #050507;
+      background: radial-gradient(circle at center, #1d0912 0%, #090407 55%, #030305 100%);
       color: #f0f0f0;
       font-family: -apple-system, BlinkMacSystemFont, "Courier New", monospace;
       overflow: hidden;
@@ -22,12 +26,13 @@
       justify-content: center;
       align-items: center;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     #terminal-screen {
       position: fixed;
       inset: 0;
-      background-color: #050507;
+      background: radial-gradient(circle at center, #14080e 0%, #050507 100%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -75,7 +80,7 @@
       pointer-events: none;
       transform: translateY(10px);
       transition: all 0.5s ease;
-      box-shadow: 0 0 20px rgba(255, 77, 121, 0.45);
+      box-shadow: 0 0 22px rgba(255, 77, 121, 0.5);
     }
 
     #start-btn.visible {
@@ -92,6 +97,55 @@
       position: fixed;
       inset: 0;
       display: block;
+      touch-action: manipulation;
+    }
+
+    /* Фінальний рукописний напис з ефектом письма зліва направо */
+    #final-message {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+    }
+
+    #final-message.visible {
+      opacity: 1;
+    }
+
+    #final-message span {
+      display: inline-block;
+      font-family: "Caveat", cursive;
+      font-size: clamp(46px, 13vw, 76px);
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff0f4;
+      text-align: center;
+      white-space: nowrap;
+      padding: 12px 24px;
+      text-shadow:
+        0 0 12px rgba(255, 77, 121, 0.85),
+        0 0 28px rgba(255, 45, 95, 0.65),
+        0 0 50px rgba(255, 45, 95, 0.4);
+      clip-path: inset(0 100% 0 0);
+    }
+
+    #final-message.visible span {
+      animation: handwrite 3.4s cubic-bezier(0.35, 0.05, 0.25, 1) forwards;
+    }
+
+    @keyframes handwrite {
+      0% {
+        clip-path: inset(0 100% 0 0);
+        filter: brightness(1.4);
+      }
+      100% {
+        clip-path: inset(0 0% 0 0);
+        filter: brightness(1);
+      }
     }
 
     #audio-toggle {
@@ -121,31 +175,115 @@
 
   <canvas id="heart-canvas"></canvas>
 
+  <div id="final-message"><span>Я тебе люблю</span></div>
+
   <button id="audio-toggle">sound: ON</button>
 
   <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
 
   <script>
     const PHRASES = [
-      "I love you",
-      "Я тебе кохаю",
-      "Te amo",
-      "Je t'aime",
-      "Ich liebe dich",
-      "Ti amo",
-      "愛してる",
-      "사랑해",
-      "Eu te amo",
-      "Ik hou van jou",
-      "Kocham cię",
-      "Miluji tě",
-      "Seni seviyorum",
-      "Σ' αγαπώ"
+      "Я тебе кохаю",        // Українська
+      "I love you",           // Англійська
+      "Te amo",               // Іспанська
+      "Je t'aime",            // Французька
+      "Ich liebe dich",       // Німецька
+      "Ti amo",               // Італійська
+      "Eu te amo",            // Португальська
+      "愛してる",              // Японська
+      "사랑해",                // Корейська
+      "我爱你",                // Китайська (спрощ.)
+      "我愛你",                // Китайська (трад.)
+      "أحبك",                 // Арабська
+      "मैं तुमसे प्यार करता हूँ", // Гінді
+      "Kocham cię",           // Польська
+      "Miluji tě",            // Чеська
+      "Ľúbim ťa",             // Словацька
+      "Ik hou van jou",       // Нідерландська
+      "Jag älskar dig",       // Шведська
+      "Jeg elsker dig",       // Данська
+      "Jeg elsker deg",       // Норвезька
+      "Minä rakastan sinua",  // Фінська
+      "Ég elska þig",         // Ісландська
+      "Σ' αγαπώ",             // Грецька
+      "Seni seviyorum",       // Турецька
+      "Te iubesc",            // Румунська
+      "Szeretlek",            // Угорська
+      "Обичам те",            // Болгарська
+      "Volim te",             // Хорватська / Сербська / Боснійська
+      "Ljubim te",            // Словенська
+      "Те сакам",             // Македонська
+      "Të dua",               // Албанська
+      "Ma armastan sind",     // Естонська
+      "Es tevi mīlu",         // Латиська
+      "Aš tave myliu",        // Литовська
+      "Я цябе кахаю",         // Білоруська
+      "მიყვარხარ",            // Грузинська
+      "Ես քեզ սիրում եմ",     // Вірменська
+      "Mən səni sevirəm",     // Азербайджанська
+      "Мен сені сүйемін",     // Казахська
+      "Men seni sevaman",     // Узбецька
+      "Мен сени сүйөм",       // Киргизька
+      "Ман туро дӯст медорам",// Таджицька
+      "Men seni söýýärin",    // Туркменська
+      "دوستت دارم",           // Перська (Фарсі)
+      "زه تا سره مینه لرم",    // Пушту
+      "میں تم سے پیار کرتا ہوں", // Урду
+      "আমি তোমায় ভালোবাসি",  // Бенгальська
+      "நான் உன்னை காதலிக்கிறேன்", // Тамільська
+      "నేను నిన్ను ప్రేమిస్తున్నాను", // Телугу
+      "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ", // Каннада
+      "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു", // Малаялам
+      "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ", // Пенджабі
+      "હું તને પ્રેમ કરું છું", // Гуджараті
+      "मी तुझ्यावर प्रेम करतो", // Маратхі
+      "म तिमीलाई माया गर्छु", // Непальська
+      "මම ඔයාට ආදරෙයි",       // Сингальська
+      "ฉันรักคุณ",             // Тайська
+      "Anh yêu em",           // В'єтнамська
+      "ຂ້ອຍຮັກເຈົ້າ",          // Лаоська
+      "ខ្ញុំស្រឡាញ់អ្នក",      // Кхмерська
+      "ချစ်တယ်",              // Бірманська
+      "Aku cinta kamu",       // Індонезійська
+      "Saya cinta kamu",      // Малайська
+      "Mahal kita",           // Філіппінська (Тагальська)
+      "Би чамд хайртай",      // Монгольська
+      "אני אוהב אותך",        // Іврит
+      "Inħobbok",             // Мальтійська
+      "T'estimo",             // Каталонська
+      "Maite zaitut",         // Баскська
+      "Ámote",                // Галісійська
+      "Tá grá agam duit",     // Ірландська
+      "Rwy'n dy garu di",     // Валлійська
+      "Ech hunn dech gär",    // Люксембурзька
+      "Nakupenda",            // Суахілі
+      "Ek is lief vir jou",   // Африкаанс
+      "Ngiyakuthanda",        // Зулу / Коса
+      "Ke a go rata",         // Тсвана / Сесото
+      "Ina son ka",           // Хауса
+      "Mo nifẹ rẹ",           // Йоруба
+      "Ahụrụ m gị n'anya",    // Ігбо
+      "አፈቅርሃለሁ",              // Амхарська
+      "Waan ku jeclahay",     // Сомалійська
+      "Tiako ianao",          // Малагасійська
+      "Ndimakukonda",         // Чічева
+      "Ndagukunda",           // Руанда / Кірунді
+      "Kuyayki",              // Кечуа
+      "Rohayhu",              // Гуарані
+      "Mwen renmen ou",       // Гаїтянська креольська
+      "Aroha ahau ki a koe",  // Маорі
+      "Ou te alofa ia te oe", // Самоанська
+      "Ofa atu",              // Тонганська
+      "Au domoni iko",        // Фіджійська
+      "Te amo (Latīna)",      // Латинська
+      "Mi amas vin",          // Есперанто
+      "Я тебя люблю"          // Російська
     ];
 
     const TERMINAL_LINES = [
       "[system] Initializing...",
       "[system] Loading memory module...",
+      "[system] Loading world languages...",
       "[system] Heartbeat synced.",
       "[ready] Waiting for user input..."
     ];
@@ -153,6 +291,7 @@
     const terminalTextEl = document.getElementById("terminal-text");
     const startBtn = document.getElementById("start-btn");
     const terminalScreen = document.getElementById("terminal-screen");
+    const finalMessage = document.getElementById("final-message");
     const audio = document.getElementById("bg-music");
     const audioToggle = document.getElementById("audio-toggle");
     const canvas = document.getElementById("heart-canvas");
@@ -183,15 +322,39 @@
 
     typeTerminal();
 
-    // 2. Канвас і серце з захистом від перекриття тексту
-    let width, height, particles = [];
+    // 2. Канвас, зоряний пил, серце з ротацією мов та іскри
+    let width, height;
+    let particles = [];
+    let stars = [];
+    let sparks = [];
     let heartStarted = false;
+    let showFinal = false;
     let pulseTime = 0;
+    let phraseOffset = 0;
+    let rotateTimer = null;
+    const VISIBLE_COUNT = 24;
+
+    function initStars() {
+      stars = [];
+      const starCount = Math.min(80, Math.floor((width * height) / 14000));
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.6 + Math.random() * 1.4,
+          alpha: 0.15 + Math.random() * 0.55,
+          speedY: -0.08 - Math.random() * 0.18,
+          twinkleSpeed: 0.015 + Math.random() * 0.025,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+    }
 
     function resize() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      if (heartStarted) initParticles();
+      initStars();
+      if (heartStarted && !showFinal) initParticles(false);
     }
 
     window.addEventListener("resize", resize);
@@ -231,13 +394,12 @@
       return result;
     }
 
-    // Автоматично розштовхує фрази, якщо їхні рамки перетинаються
     function resolveCollisions(items, fontSize) {
       const padX = 12;
       const padY = 8;
       const boxH = fontSize + padY;
 
-      for (let iter = 0; iter < 15; iter++) {
+      for (let iter = 0; iter < 18; iter++) {
         let moved = false;
         for (let i = 0; i < items.length; i++) {
           for (let j = i + 1; j < items.length; j++) {
@@ -263,70 +425,177 @@
       }
     }
 
-    function initParticles() {
-      particles = [];
-      const count = 24;
+    function initParticles(scatter = true) {
       const fontSize = width < 500 ? 10 : 12;
       const baseScale = Math.min(width, height) / 40;
-      const tValues = getEvenlySpacedTValues(count);
+      const tValues = getEvenlySpacedTValues(VISIBLE_COUNT);
 
       ctx.font = `${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
 
-      for (let i = 0; i < count; i++) {
-        const text = PHRASES[i % PHRASES.length];
+      const nextParticles = [];
+      for (let i = 0; i < VISIBLE_COUNT; i++) {
+        const idx = phraseOffset + i;
+        if (idx >= PHRASES.length) break;
+
+        const text = PHRASES[idx];
         const target = getHeartPoint(tValues[i], baseScale);
         const textWidth = ctx.measureText(text).width;
 
-        particles.push({
+        nextParticles.push({
           text: text,
           w: textWidth,
           baseX: target.x,
           baseY: target.y,
-          x: width / 2 + (Math.random() - 0.5) * width * 1.4,
-          y: height / 2 + (Math.random() - 0.5) * height * 1.4,
+          x: scatter ? width / 2 + (Math.random() - 0.5) * width * 1.4 : width / 2 + target.x,
+          y: scatter ? height / 2 + (Math.random() - 0.5) * height * 1.4 : height / 2 + target.y,
           speed: 0.028 + Math.random() * 0.025,
           size: fontSize,
-          color: i % 2 === 0 ? "#ff6b8b" : "#ffb3c6",
-          alpha: 0
+          phase: (i / VISIBLE_COUNT) * Math.PI * 2,
+          alpha: scatter ? 0 : 0.01,
+          targetAlpha: 1
         });
       }
 
-      resolveCollisions(particles, fontSize);
+      resolveCollisions(nextParticles, fontSize);
+      particles = nextParticles;
     }
 
-    function animateHeart() {
-      if (!heartStarted) return;
+    function rotateLanguages() {
+      if (!heartStarted || showFinal) return;
 
+      particles.forEach((p) => { p.targetAlpha = 0; });
+
+      const nextOffset = phraseOffset + VISIBLE_COUNT;
+      if (nextOffset >= PHRASES.length) {
+        clearInterval(rotateTimer);
+        showFinal = true;
+        setTimeout(() => {
+          finalMessage.classList.add("visible");
+        }, 700);
+        return;
+      }
+
+      setTimeout(() => {
+        phraseOffset = nextOffset;
+        initParticles(false);
+      }, 650);
+    }
+
+    function spawnHeartSparks(x, y) {
+      const count = 10;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 1.2 + Math.random() * 2.8;
+        sparks.push({
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 8 + Math.random() * 8,
+          alpha: 1,
+          life: 0.015 + Math.random() * 0.015,
+          hue: 335 + Math.random() * 25
+        });
+      }
+    }
+
+    function drawMiniHeart(x, y, size, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      const s = size * 0.5;
+      ctx.moveTo(0, s * 0.6);
+      ctx.bezierCurveTo(-s * 1.2, -s * 0.2, -s * 0.6, -s * 1.2, 0, -s * 0.4);
+      ctx.bezierCurveTo(s * 0.6, -s * 1.2, s * 1.2, -s * 0.2, 0, s * 0.6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (!heartStarted) return;
+      spawnHeartSparks(e.clientX, e.clientY);
+    });
+
+    function animate() {
       ctx.clearRect(0, 0, width, height);
       pulseTime += 0.032;
 
-      const pulse = 1 + Math.sin(pulseTime) * 0.05;
-
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      particles.forEach((p) => {
-        const tx = width / 2 + p.baseX * pulse;
-        const ty = height / 2 + p.baseY * pulse;
-
-        p.x += (tx - p.x) * p.speed;
-        p.y += (ty - p.y) * p.speed;
-        if (p.alpha < 1) p.alpha += 0.015;
-
-        ctx.save();
-        ctx.globalAlpha = p.alpha;
-        ctx.font = `${p.size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = "rgba(255, 77, 121, 0.55)";
-        ctx.shadowBlur = 7;
-        ctx.fillText(p.text, p.x, p.y);
-        ctx.restore();
+      stars.forEach((s) => {
+        s.y += s.speedY;
+        if (s.y < -5) {
+          s.y = height + 5;
+          s.x = Math.random() * width;
+        }
+        s.phase += s.twinkleSpeed;
+        const a = s.alpha * (0.6 + 0.4 * Math.sin(s.phase));
+        ctx.fillStyle = `rgba(255, 215, 228, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
       });
 
-      requestAnimationFrame(animateHeart);
+      if (heartStarted) {
+        const pulse = 1 + Math.sin(pulseTime) * 0.055;
+
+        const glowRadius = Math.min(width, height) * ((showFinal ? 0.42 : 0.34) + 0.04 * Math.sin(pulseTime));
+        const glow = ctx.createRadialGradient(
+          width / 2, height / 2, 0,
+          width / 2, height / 2, glowRadius
+        );
+        glow.addColorStop(0, showFinal ? "rgba(255, 65, 115, 0.32)" : "rgba(255, 65, 115, 0.24)");
+        glow.addColorStop(0.5, "rgba(255, 45, 95, 0.08)");
+        glow.addColorStop(1, "rgba(255, 45, 95, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        particles.forEach((p) => {
+          const tx = width / 2 + p.baseX * pulse;
+          const ty = height / 2 + p.baseY * pulse;
+
+          p.x += (tx - p.x) * p.speed;
+          p.y += (ty - p.y) * p.speed;
+          p.alpha += (p.targetAlpha - p.alpha) * 0.05;
+
+          const shimmer = 0.5 + 0.5 * Math.sin(pulseTime * 1.4 + p.phase);
+          const lightness = Math.round(70 + shimmer * 22);
+          const color = `hsl(344, 100%, ${lightness}%)`;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+          ctx.font = `${p.size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.fillStyle = color;
+          ctx.shadowColor = "rgba(255, 77, 121, 0.65)";
+          ctx.shadowBlur = 6 + shimmer * 6;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        });
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.03;
+        sp.alpha -= sp.life;
+        if (sp.alpha <= 0) {
+          sparks.splice(i, 1);
+        } else {
+          drawMiniHeart(sp.x, sp.y, sp.size, `hsl(${sp.hue}, 100%, 72%)`, sp.alpha);
+        }
+      }
+
+      requestAnimationFrame(animate);
     }
 
-    // 3. Запуск по кліку
+    animate();
+
     startBtn.addEventListener("click", () => {
       audio.play().catch(() => {
         audioToggle.textContent = "sound: OFF";
@@ -338,9 +607,9 @@
       }, 800);
 
       audioToggle.style.display = "block";
-      initParticles();
+      initParticles(true);
       heartStarted = true;
-      animateHeart();
+      rotateTimer = setInterval(rotateLanguages, 4000);
     });
 
     audioToggle.addEventListener("click", () => {
